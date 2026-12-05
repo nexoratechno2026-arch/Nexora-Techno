@@ -445,7 +445,14 @@ export function readRecord(r = {}) {
   };
 }
 
-export function pdfForRecord(r) {
+function base64ToBlobUrl(base64) {
+  const clean = base64.replace(/^data:[^;]+;base64,/, "");
+  const bytes = Uint8Array.from(atob(clean), (c) => c.charCodeAt(0));
+  return URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+}
+
+export async function pdfForRecord(r) {
+  if (r?.pdf_base64) return base64ToBlobUrl(r.pdf_base64);
   const c = readRecord(r);
   return generateCertificatePDF({
     name: c.name || "Participant",
