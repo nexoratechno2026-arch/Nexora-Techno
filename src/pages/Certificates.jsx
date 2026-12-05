@@ -69,6 +69,25 @@ function toInputDate(v) {
 const fileName = (name) => `${(name || "certificate").trim().replace(/\s+/g, "_")}_Certificate.pdf`;
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function readPdfAsBase64(file) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve(null);
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+      return reject(new Error("Please choose a PDF file."));
+    }
+    if (file.size > 700 * 1024) {
+      return reject(new Error("PDF must be under 700 KB to store in the database."));
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = String(reader.result || "");
+      resolve(result.replace(/^data:[^;]+;base64,/, ""));
+    };
+    reader.onerror = () => reject(new Error("Couldn't read that PDF file."));
+    reader.readAsDataURL(file);
+  });
+}
+
 /* ─────────────────────────────────────────────────────────────────────────── */
 
 export default function Certificates() {
@@ -300,11 +319,52 @@ async function loadRegister() {
 
 function IssueForm({ onIssued }) {
   const [form, setForm] = useState(EMPTY_EVENT);
+  const [customCertId, setCustomCertId] = useState("");
+  const [pdfBase64, setPdfBase64] = useState("");
+  const [pdfName, setPdfName] = useState("");
+  const [rowExtras, setRowExtras] = useState({});
   const [autoDownload, setAutoDownload] = useState(true);
   const [progress, setProgress] = useState(null); // { done, total }
 
   const set = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
   const oneDay = form.type === "Webinar";
+
+  async function onPickPdf(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const b64 = await readPdfAsBase64(file);
+      setPdfBase64(b64 || "");
+      setPdfName(file.name);
+      toast.success(`Attached ${file.name}`);
+    } catch (err) {
+      toast.error(err.message);
+      e.target.value = "";
+    }
+  }
+
+  async function onPickRowPdf(index, e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const b64 = await readPdfAsBase64(file);
+      setRowExtras((prev) => ({
+        ...prev,
+        [index]: { ...(prev[index] || {}), pdfBase64: b64 || "", pdfName: file.name },
+      }));
+      toast.success(`Attached ${file.name}`);
+    } catch (err) {
+      toast.error(err.message);
+      e.target.value = "";
+    }
+  }
+
+  function setRowCertId(index, value) {
+    setRowExtras((prev) => ({
+      ...prev,
+      [index]: { ...(prev[index] || {}), certId: value },
+    }));
+  }
 
   const people = useMemo(
     () =>
@@ -315,7 +375,7 @@ function IssueForm({ onIssued }) {
     [form.recipients, form.college, form.role]
   );
 
-  function buildRecord(person, certNumber) {
+  function buildRecord(person, certNumber, rowPdfBase64) {
     const endDate = form.endDate || form.startDate;
     const profile = {
       name: person.name,
@@ -324,6 +384,7 @@ function IssueForm({ onIssued }) {
       regNo: person.regNo || null,
       role: person.role || null,
     };
+    const attachedPdf = rowPdfBase64 || pdfBase64;
     return {
       user_id: `external-${certNumber}`,
       batch_id: `bulk-${form.type.toLowerCase()}`,
@@ -334,6 +395,7 @@ function IssueForm({ onIssued }) {
       college: profile.college,
       role: profile.role,
       issued_at: Date.now(),
+      ...(attachedPdf ? { pdf_base64: attachedPdf } : {}),
       profiles: profile,
       batches: { name: form.type, start_date: form.startDate, end_date: endDate },
     };
@@ -351,7 +413,9 @@ function IssueForm({ onIssued }) {
   async function preview() {
     const problem = check();
     if (problem) return toast.error(problem);
-    const r = buildRecord(people[0], newCertNumber(form.type).replace(/-\w+$/, "-PREVIEW"));
+    const extra = rowExtras[0] || {};
+    const certNum = (extra.certId || customCertId || "").trim().toUpperCase() || newCertNumber(form.type).replace(/-\w+$/, "-PREVIEW");
+    const r = buildRecord(people[0], certNum, extra.pdfBase64);
     const url = await pdfForRecord(r);
     window.open(url, "_blank");
   }
@@ -365,8 +429,15 @@ function IssueForm({ onIssued }) {
     setProgress({ done: 0, total: people.length });
     const issued = [];
     try {
-      for (const person of people) {
-        const record = buildRecord(person, newCertNumber(form.type));
+      for (let i = 0; i < people.length; i++) {
+        const person = people[i];
+        const extra = rowExtras[i] || {};
+        const certNum = extra.certId?.trim()
+          ? extra.certId.trim().toUpperCase()
+          : people.length === 1 && customCertId.trim()
+          ? customCertId.trim().toUpperCase()
+          : newCertNumber(form.type);
+        const record = buildRecord(person, certNum, extra.pdfBase64);
         const ref = await addDoc(collection(db, "certificates"), record);
         const saved = { id: ref.id, ...record };
         issued.push(saved);
@@ -378,6 +449,10 @@ function IssueForm({ onIssued }) {
       }
       toast.success(issued.length === 1 ? "Certificate issued" : `${issued.length} certificates issued`);
       setForm((f) => ({ ...f, recipients: "" }));
+      setCustomCertId("");
+      setPdfBase64("");
+      setPdfName("");
+      setRowExtras({});
     } catch (err) {
       toast.error(`Stopped after ${issued.length}: ${err.message}`);
     } finally {
@@ -467,16 +542,93 @@ function IssueForm({ onIssued }) {
       </p>
 
       {people.length > 0 && (
-        <div className="mt-4 border border-rule rounded-md text-[13px] max-h-48 overflow-auto">
-          {people.map((p, i) => (
-            <div key={i} className="flex gap-3 px-3 py-1.5 border-b border-rule last:border-b-0">
-              <span className="text-ink-muted tabular-nums w-5 shrink-0 text-right">{i + 1}</span>
-              <span className="font-medium truncate">{p.name}</span>
-              <span className="text-ink-muted truncate ml-auto text-right">
-                {[p.regNo, p.college, STAFF_ROLE.test(p.role) ? p.role : null].filter(Boolean).join(" · ") || "—"}
-              </span>
-            </div>
-          ))}
+        <div className="mt-4 border border-rule rounded-md text-[13px] max-h-72 overflow-auto">
+          {people.map((p, i) => {
+            const extra = rowExtras[i] || {};
+            return (
+              <div key={i} className="px-3 py-2 border-b border-rule last:border-b-0 space-y-1.5">
+                <div className="flex gap-3">
+                  <span className="text-ink-muted tabular-nums w-5 shrink-0 text-right">{i + 1}</span>
+                  <span className="font-medium truncate">{p.name}</span>
+                  <span className="text-ink-muted truncate ml-auto text-right">
+                    {[p.regNo, p.college, STAFF_ROLE.test(p.role) ? p.role : null].filter(Boolean).join(" · ") || "—"}
+                  </span>
+                </div>
+                {people.length > 1 && (
+                  <div className="flex items-center gap-2 pl-8">
+                    <input
+                      type="text"
+                      placeholder="Certificate ID (optional)"
+                      value={extra.certId || ""}
+                      onChange={(e) => setRowCertId(i, e.target.value)}
+                      className="form-input py-1 px-2 text-xs font-mono uppercase w-44"
+                    />
+                    <label className="text-xs px-2.5 py-1 rounded border border-rule bg-paper hover:bg-surface cursor-pointer shrink-0">
+                      {extra.pdfName ? `PDF: ${extra.pdfName}` : "Attach PDF"}
+                      <input
+                        type="file"
+                        accept="application/pdf"
+                        onChange={(e) => onPickRowPdf(i, e)}
+                        className="sr-only"
+                      />
+                    </label>
+                    {extra.pdfName && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setRowExtras((prev) => ({
+                            ...prev,
+                            [i]: { ...(prev[i] || {}), pdfBase64: "", pdfName: "" },
+                          }))
+                        }
+                        className="text-[11px] text-red-700 hover:underline"
+                      >
+                        ×
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+      {people.length <= 1 && (
+        <div className="grid grid-cols-2 gap-3 mt-5">
+          <div>
+            <label className="form-label" htmlFor="custom-cert-id">
+              Certificate ID <span className="normal-case font-normal text-ink-muted">(optional)</span>
+            </label>
+            <input
+              id="custom-cert-id"
+              className="form-input font-mono uppercase text-sm"
+              placeholder="Auto-generated"
+              value={customCertId}
+              onChange={(e) => setCustomCertId(e.target.value)}
+            />
+          </div>
+          <div>
+            <label className="form-label" htmlFor="exact-pdf">
+              Exact PDF <span className="normal-case font-normal text-ink-muted">(optional)</span>
+            </label>
+            <input
+              id="exact-pdf"
+              type="file"
+              accept="application/pdf"
+              onChange={onPickPdf}
+              className="block w-full text-xs text-ink-muted file:mr-2 file:py-2 file:px-3 file:rounded-md file:border file:border-rule file:text-xs file:bg-paper file:text-ink hover:file:bg-surface cursor-pointer"
+            />
+            {pdfName && (
+              <button
+                type="button"
+                onClick={() => { setPdfBase64(""); setPdfName(""); }}
+                className="text-[11px] text-red-700 hover:underline mt-1"
+              >
+                Remove {pdfName}
+              </button>
+            )}
+          </div>
         </div>
       )}
 
@@ -622,8 +774,23 @@ function EditDialog({ record, onClose, onSaved }) {
     startDate: toInputDate(c.startDate),
     endDate: toInputDate(c.endDate),
   });
+  const [pdfBase64, setPdfBase64] = useState(record.pdf_base64 || "");
+  const [pdfName, setPdfName] = useState(record.pdf_base64 ? "Stored PDF" : "");
   const [saving, setSaving] = useState(false);
   const set = (key) => (e) => setF((p) => ({ ...p, [key]: e.target.value }));
+
+  async function onPickPdf(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const b64 = await readPdfAsBase64(file);
+      setPdfBase64(b64 || "");
+      setPdfName(file.name);
+    } catch (err) {
+      toast.error(err.message);
+      e.target.value = "";
+    }
+  }
 
   useEffect(() => {
     const onKey = (e) => e.key === "Escape" && onClose();
@@ -655,6 +822,7 @@ function EditDialog({ record, onClose, onSaved }) {
       regNo: profiles.regNo,
       college: profiles.college,
       role: profiles.role,
+      pdf_base64: pdfBase64 || null,
     };
     try {
       await updateDoc(doc(db, "certificates", record.id), updates);
@@ -701,7 +869,7 @@ function EditDialog({ record, onClose, onSaved }) {
         <label className="form-label">Title</label>
         <input className="form-input mb-4" value={f.topic} onChange={set("topic")} required />
 
-        <div className="grid grid-cols-3 gap-3">
+        <div className="grid grid-cols-3 gap-3 mb-4">
           <div>
             <label className="form-label">Type</label>
             <select className="form-input" value={f.type} onChange={set("type")}>
@@ -716,6 +884,25 @@ function EditDialog({ record, onClose, onSaved }) {
             <label className="form-label">To</label>
             <input type="date" className="form-input" value={f.endDate || ""} onChange={set("endDate")} />
           </div>
+        </div>
+
+        <div>
+          <label className="form-label">Exact PDF (stored in database)</label>
+          <input
+            type="file"
+            accept="application/pdf"
+            onChange={onPickPdf}
+            className="block w-full text-xs text-ink-muted file:mr-2 file:py-2 file:px-3 file:rounded-md file:border file:border-rule file:text-xs file:bg-paper file:text-ink hover:file:bg-surface cursor-pointer"
+          />
+          {pdfName && (
+            <button
+              type="button"
+              onClick={() => { setPdfBase64(""); setPdfName(""); }}
+              className="text-[11px] text-red-700 hover:underline mt-1"
+            >
+              Remove {pdfName}
+            </button>
+          )}
         </div>
 
         <div className="flex justify-end gap-3 mt-7">
