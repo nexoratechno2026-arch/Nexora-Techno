@@ -21,6 +21,29 @@ export const projectsData = [
     stack: "React, TypeScript, Vite, Monaco Editor, Firebase, Cloud Functions, Gemini API",
   },
   {
+    id: "nexbill",
+    name: "NexBill",
+    kind: "Our own product, Android app",
+    image: "/projects/nexbill.png",
+    logo: true,
+    url: "/nexbill",
+    urlLabel: "nexoratechno.in/nexbill",
+    status: "Not on Google Play yet",
+    summary:
+      "A billing app for small shops, in Tamil and English. Speak or type a bill, keep track of customer credit, and share or print the bill.",
+    why:
+      "At a busy counter, typing every item takes too long, and credit often ends up in a notebook. Saying the bill aloud is quicker, and the app remembers who still owes what.",
+    details: [
+      "Bills by voice in Tamil, or by typing",
+      "GST worked out from the rates you enter, with PDF bills to print or share",
+      "Customer credit, payments and due reminders",
+      "Stock, purchases, suppliers and expenses",
+      "Barcode scanning, and sales reports you can export",
+      "Free, with ads that are never printed on your bills. Needs an internet connection",
+    ],
+    stack: "Flutter, SQLite (Drift), FastAPI, PostgreSQL, Google ML Kit",
+  },
+  {
     id: "home-nest",
     name: "Home Nest",
     kind: "Online store",

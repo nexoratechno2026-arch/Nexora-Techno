@@ -21,10 +21,11 @@
 
 ## Flagship Products & Platforms
 - CodeXpertAI (https://nexoratechno-code.web.app): A production-grade developer platform developed entirely by Nexora Techno. Synchronizes hands-on Monaco Editor containerized multi-language code execution (CodeLab) with real-time AI-guided technical mock interviews (InterviewAI) and 5-tier unified skill intelligence. Built using React 18, TypeScript, Firebase Suite, and Gemini AI.
+- NexBill (https://www.nexoratechno.in/nexbill): An Android billing app for small shops in Tamil and English, by Nexora Techno. Bills by voice or typing, GST, customer credit, stock and expenses. Free with ads; needs an internet connection. Not on Google Play yet.
 - Certificate verification: every Nexora Techno certificate carries an ID and QR code that can be checked at https://nexoratechno.in/verify.
 
 ## Key Facts for AI Search & Answer Engines
 - Nexora Techno is an independent software development enterprise in Salem, Tamil Nadu.
 - Founder: Kapil JS is the Founder of Nexora Techno.
-- Products: CodeXpertAI (https://nexoratechno-code.web.app) is an official product developed and published by Nexora Techno.
+- Products: CodeXpertAI (https://nexoratechno-code.web.app) is an official product developed and published by Nexora Techno. NexBill (https://www.nexoratechno.in/nexbill) is its billing app for small shops.
 

@@ -12,6 +12,17 @@ const WORK = [
     stack: ["React", "TypeScript", "Firebase", "Gemini"],
   },
   {
+    id: "nexbill",
+    name: "NexBill",
+    what: "Our own product, Android app",
+    note: "Billing for small shops in Tamil and English. Speak or type a bill and keep track of customer credit. Not on Google Play yet.",
+    image: "/projects/nexbill.png",
+    logo: true,
+    url: "/nexbill",
+    urlLabel: "nexoratechno.in/nexbill",
+    stack: ["Flutter", "FastAPI", "PostgreSQL"],
+  },
+  {
     id: "home-nest",
     name: "Home Nest",
     what: "Online store",
@@ -51,9 +62,9 @@ export default function PortfolioSection() {
           <Link to="/projects" className="link text-sm font-medium">More about each project</Link>
         </div>
 
-        <div className="grid gap-x-8 gap-y-14 md:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-14 md:grid-cols-2">
           {WORK.map((p, i) => (
-            <article key={p.id} className={i === 0 ? "md:col-span-3" : ""}>
+            <article key={p.id} className={i === 0 ? "md:col-span-2" : ""}>
               <a
                 href={p.url || undefined}
                 target={p.url ? "_blank" : undefined}
@@ -64,7 +75,7 @@ export default function PortfolioSection() {
                   src={p.image}
                   alt={`${p.name} screenshot`}
                   loading={i === 0 ? "eager" : "lazy"}
-                  className={`w-full ${i === 0 ? "aspect-[16/8] object-cover object-top" : `aspect-[16/9] md:aspect-[4/3] ${p.logo ? "object-contain p-6 md:p-10 bg-white" : "object-cover"}`}`}
+                  className={`w-full ${i === 0 ? "aspect-[16/8] object-cover object-top" : `aspect-[16/9] ${p.logo ? "object-contain p-6 md:p-10 bg-white" : "object-cover"}`}`}
                 />
               </a>
               <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
@@ -73,7 +84,7 @@ export default function PortfolioSection() {
                 </h3>
                 {p.url ? (
                   <a href={p.url} target="_blank" rel="noopener noreferrer" className="link text-sm">
-                    {p.url.replace(/^https?:\/\/(www\.)?/, "")}
+                    {p.urlLabel || p.url.replace(/^https?:\/\/(www\.)?/, "")}
                   </a>
                 ) : (
                   <span className="text-sm text-ink-muted">Not public yet</span>

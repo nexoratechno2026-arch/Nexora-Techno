@@ -100,4 +100,24 @@
     <lastmod>2026-09-20</lastmod>
     <priority>0.80</priority>
   </url>
+  <url>
+    <loc>https://www.nexoratechno.in/nexbill</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.80</priority>
+  </url>
+  <url>
+    <loc>https://www.nexoratechno.in/nexbill/privacy.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.30</priority>
+  </url>
+  <url>
+    <loc>https://www.nexoratechno.in/nexbill/terms.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.30</priority>
+  </url>
+  <url>
+    <loc>https://www.nexoratechno.in/nexbill/delete-account.html</loc>
+    <lastmod>2027-01-01</lastmod>
+    <priority>0.30</priority>
+  </url>
 </urlset>

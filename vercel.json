@@ -1,5 +1,7 @@
 {
   "rewrites": [
+    { "source": "/nexbill", "destination": "/nexbill/index.html" },
+    { "source": "/nexbill/:page(privacy|terms|delete-account)", "destination": "/nexbill/:page.html" },
     { "source": "/delete-account", "destination": "/delete-account.html" },
     { "source": "/(.*)", "destination": "/" }
   ]

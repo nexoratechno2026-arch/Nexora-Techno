@@ -74,7 +74,7 @@ export default function About() {
 
         <section className="border-b border-rule">
           <div className="container-content py-14 sm:py-20 grid gap-10 lg:grid-cols-[18rem_1fr]">
-            <h2 className="heading-display text-2xl sm:text-3xl">Our own product</h2>
+            <h2 className="heading-display text-2xl sm:text-3xl">Our own products</h2>
             <div className="max-w-[62ch]">
               <p className="text-lg leading-relaxed">
                 Between client projects we build <strong className="font-semibold">CodeXpertAI</strong>,
@@ -84,6 +84,15 @@ export default function About() {
               <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
                 <a href="https://nexoratechno-code.web.app" target="_blank" rel="noopener noreferrer" className="link font-medium">Try CodeXpertAI</a>
                 <Link to="/projects#codexpertai" className="link">How it works</Link>
+              </p>
+              <p className="mt-8 text-lg leading-relaxed">
+                We also make <strong className="font-semibold">NexBill</strong>, an Android billing app
+                for small shops. Bills can be spoken or typed, in Tamil or English. It isn't on Google
+                Play yet.
+              </p>
+              <p className="mt-5 flex flex-wrap gap-x-6 gap-y-2">
+                <a href="/nexbill" className="link font-medium">About NexBill</a>
+                <Link to="/projects#nexbill" className="link">What it does</Link>
               </p>
             </div>
           </div>
