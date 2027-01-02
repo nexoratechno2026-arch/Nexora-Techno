@@ -43,7 +43,7 @@ export const servicesData = [
     ],
     technologies: ["React", "Node.js", "Python", "MySQL", "MongoDB", "REST APIs"],
     process: ["Watch how the work is done today", "Write down what the first version must do", "Build in short rounds you can try", "Move your existing data across", "Train your staff", "Support and changes"],
-    relevantProjects: ["codexpertai", "varavu-selavu"],
+    relevantProjects: ["nexbill", "codexpertai", "varavu-selavu"],
     faq: [
       { question: "Why not just use ready-made software?", answer: "If something off the shelf fits, use it, and we'll tell you so. Custom software makes sense when your process is different, or the per-user subscriptions add up." },
       { question: "Can it connect to our existing database or accounting system?", answer: "Usually, yes. We'll check what you use and tell you what's possible before we start." },
@@ -88,7 +88,7 @@ export const servicesData = [
     ],
     technologies: ["OpenAI / Anthropic APIs", "n8n", "Python", "Node.js", "Webhooks"],
     process: ["List the repetitive tasks", "Pick one to try first", "Build and test on real examples", "Run it alongside your team", "Extend if it works"],
-    relevantProjects: ["codexpertai", "varavu-selavu"],
+    relevantProjects: ["nexbill", "codexpertai", "varavu-selavu"],
     faq: [
       { question: "Is this expensive for a small business?", answer: "Usually not. AI APIs are pay-per-use, and tools like n8n are free to self-host. We'll estimate running costs before you commit." },
       { question: "Can AI reply on WhatsApp for us?", answer: "Yes. It can answer common questions and take bookings, and hand over to a person when it should." },
@@ -133,7 +133,7 @@ export const servicesData = [
     ],
     technologies: ["React", "Node.js", "Kotlin", "Jetpack Compose", "Firebase", "MongoDB"],
     process: ["What users need to do", "Screens and data", "Build in rounds", "Test with real users", "Release"],
-    relevantProjects: ["codexpertai", "varavu-selavu"],
+    relevantProjects: ["nexbill", "codexpertai", "varavu-selavu"],
     faq: [
       { question: "Is a PWA better than a native app?", answer: "For most business apps it's cheaper and faster to ship, and works on both Android and iPhone. If you need deep phone features or the Play Store, go native." },
     ],

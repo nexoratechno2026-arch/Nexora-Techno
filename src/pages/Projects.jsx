@@ -57,8 +57,9 @@ export default function Projects() {
                     <dt className="text-sm text-ink-muted">Where to see it</dt>
                     <dd className="mt-1">
                       {p.url
-                        ? <a href={p.url} target="_blank" rel="noopener noreferrer" className="link">{p.url.replace(/^https?:\/\/(www\.)?/, "")}</a>
+                        ? <a href={p.url} target="_blank" rel="noopener noreferrer" className="link">{p.urlLabel || p.url.replace(/^https?:\/\/(www\.)?/, "")}</a>
                         : "Not public yet"}
+                      {p.status && <span className="block text-ink-muted">{p.status}</span>}
                     </dd>
                   </div>
                 </dl>

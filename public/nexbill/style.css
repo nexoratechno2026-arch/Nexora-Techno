@@ -1,0 +1,13 @@
+:root { --ink: #0c1730; --soft: #4a5672; --blue: #1448d8; --tint: #eef3ff; --line: #dde4f3; }
+* { box-sizing: border-box; }
+body { margin: 0; color: var(--ink); background: #fff; font: 17px/1.65 system-ui, "Noto Sans", "Noto Sans Tamil", sans-serif; }
+main, header, footer { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+header { padding-top: 28px; } header img { height: 56px; display: block; }
+h1 { font-size: 32px; line-height: 1.25; margin: 32px 0 4px; } h2 { font-size: 21px; line-height: 1.35; margin: 40px 0 8px; }
+p, ul, ol { margin: 0 0 14px; } ul, ol { padding-left: 22px; } li { margin-bottom: 6px; }
+a { color: var(--blue); } .date { color: var(--soft); }
+.short { background: var(--tint); border-radius: 12px; padding: 18px 20px 6px; margin: 24px 0; } .short h2 { margin-top: 0; }
+.table { overflow-x: auto; margin-bottom: 14px; } table { border-collapse: collapse; width: 100%; font-size: 16px; }
+th, td { text-align: left; vertical-align: top; padding: 10px 12px 10px 0; border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); margin-top: 48px; padding-top: 18px; padding-bottom: 40px; color: var(--soft); } footer a { margin-right: 16px; }
+@media (max-width: 600px) { tr:first-child { display: none; } tr { display: block; padding: 10px 0; border-bottom: 1px solid var(--line); } td { display: block; padding: 0; border: 0; } td + td { color: var(--soft); margin-top: 4px; } td + td::before { content: "Why: "; } }

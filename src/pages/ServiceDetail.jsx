@@ -6,6 +6,7 @@ import WhatsAppButton from "../components/WhatsAppButton";
 
 const PROJECTS = {
   codexpertai: { name: "CodeXpertAI", note: "Coding practice and mock interviews", image: "/projects/codexpertai.png", url: "https://nexoratechno-code.web.app" },
+  nexbill: { name: "NexBill", note: "Billing app for small shops", image: "/projects/nexbill.png", url: "/nexbill", logo: true },
   "home-nest": { name: "Home Nest", note: "Online store for homemade products", image: "/projects/home-nest.png", url: "https://www.home-nest.co.in", logo: true },
   "buddies-unleashed": { name: "Buddies Unleashed", note: "Website for a riding community", image: "/projects/buddies-unleashed.png", url: "https://www.buddiesunleashed.com" },
   "varavu-selavu": { name: "Varavu Selavu", note: "Android expense tracker", image: "/projects/varavu-selavu.png", url: null, logo: true },
